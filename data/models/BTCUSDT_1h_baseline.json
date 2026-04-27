@@ -1,0 +1,33 @@
+{
+  "model": {
+    "type": "baseline_logistic",
+    "feature_columns": [
+      "return_1",
+      "return_3",
+      "ema_50_distance",
+      "ema_200_distance",
+      "rsi_14",
+      "volume_ratio",
+      "atr_14_percent"
+    ],
+    "weights": [
+      0.0014379667832639111,
+      0.004639569261956063,
+      0.03838888471319568,
+      0.15616664840919192,
+      2.436305710822274,
+      2.8359853565928215,
+      0.010049565577967047
+    ],
+    "bias": 2.8464627929495037
+  },
+  "metrics": {
+    "samples": 37,
+    "train_samples": 29,
+    "validation_samples": 8,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "positive_rate": 1.0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "TradBot",
+  "short_name": "TradBot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "description": "Private paper-first crypto trading dashboard",
+  "icons": [
+    {
+      "src": "/ui/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

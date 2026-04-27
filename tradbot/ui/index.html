@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TradBot</title>
+    <link rel="stylesheet" href="/ui/styles.css" />
+    <link rel="manifest" href="/ui/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b0d10" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <span class="brand-mark">T</span>
+          <div>
+            <h1>TradBot</h1>
+            <p id="apiState">Connecting</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-button active" data-view="dashboard" title="Dashboard">Dashboard</button>
+          <button class="nav-button" data-view="bot" title="Bot">Bot</button>
+          <button class="nav-button" data-view="trade" title="Trade">Trade</button>
+          <button class="nav-button" data-view="history" title="History">History</button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Private paper-first trading console</p>
+            <h2 id="viewTitle">Dashboard</h2>
+          </div>
+          <div class="topbar-actions">
+            <select id="symbolSelect" aria-label="Symbol"></select>
+            <select id="intervalSelect" aria-label="Interval">
+              <option value="1m">1m</option>
+              <option value="5m">5m</option>
+              <option value="15m">15m</option>
+              <option value="1h">1h</option>
+              <option value="4h">4h</option>
+              <option value="1d">1d</option>
+            </select>
+            <button id="refreshButton" class="icon-button" title="Refresh data" aria-label="Refresh data">Refresh</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView">
+          <div class="metrics-grid">
+            <article class="metric">
+              <span>Wallet</span>
+              <strong id="walletBalance">$0.00</strong>
+            </article>
+            <article class="metric">
+              <span>Profit</span>
+              <strong id="profitValue">$0.00</strong>
+            </article>
+            <article class="metric">
+              <span>Signal</span>
+              <strong id="signalAction">HOLD</strong>
+            </article>
+            <article class="metric">
+              <span>AI</span>
+              <strong id="aiSignal">Unavailable</strong>
+            </article>
+          </div>
+
+          <section class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Price</h3>
+                <p id="chartMeta">No candles loaded</p>
+              </div>
+              <span id="latestPrice" class="pill">No live price</span>
+            </div>
+            <canvas id="priceChart" height="260" aria-label="Price chart"></canvas>
+          </section>
+        </section>
+
+        <section class="view" id="botView">
+          <div class="split-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Emergency Stop</h3>
+                <span id="emergencyState" class="pill">Unknown</span>
+              </div>
+              <div class="button-row">
+                <button id="stopOnButton" class="danger">Stop</button>
+                <button id="stopOffButton">Resume</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Risk Settings</h3>
+                <span class="pill">Read only</span>
+              </div>
+              <dl class="settings-list" id="riskSettings"></dl>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>AI Settings</h3>
+                <span id="aiModelState" class="pill">Advisory</span>
+              </div>
+              <div class="form-grid">
+                <label>Dataset limit <input id="aiLimitInput" type="number" min="250" value="20000" /></label>
+                <label>Horizon <input id="aiHorizonInput" type="number" min="1" value="3" /></label>
+                <label>Threshold <input id="aiThresholdInput" type="number" min="0.001" step="0.001" value="0.005" /></label>
+              </div>
+              <div class="button-row">
+                <button id="aiDatasetButton">Dataset</button>
+                <button id="aiTrainButton">Train</button>
+                <button id="aiPredictButton">Predict</button>
+              </div>
+              <pre id="aiOutput" class="output">No AI run yet.</pre>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="tradeView">
+          <div class="split-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Manual Paper Order</h3>
+                <span class="pill">Spot only</span>
+              </div>
+              <div class="form-grid">
+                <label>Entry price <input id="entryPriceInput" type="number" min="0" step="0.01" /></label>
+                <label>Signal confidence <input id="confidenceInput" type="number" min="0" max="1" step="0.01" value="0" /></label>
+              </div>
+              <div class="button-row">
+                <button id="riskCheckButton">Check Risk</button>
+                <button id="paperBuyButton" class="primary">Buy Paper</button>
+              </div>
+              <pre id="tradeOutput" class="output">No order yet.</pre>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Open Trades</h3>
+                <span id="openTradeCount" class="pill">0</span>
+              </div>
+              <div id="openTrades" class="trade-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="historyView">
+          <div class="split-grid">
+            <section class="panel wide">
+              <div class="panel-header">
+                <h3>Trade History</h3>
+                <span id="historyCount" class="pill">0</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Symbol</th>
+                      <th>Status</th>
+                      <th>Entry</th>
+                      <th>Exit</th>
+                      <th>PnL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTable"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Analytics</h3>
+                <span class="pill">Paper</span>
+              </div>
+              <dl class="settings-list" id="analyticsList"></dl>
+            </section>
+
+            <section class="panel wide">
+              <div class="panel-header">
+                <h3>Insights</h3>
+                <span class="pill">P2</span>
+              </div>
+              <div class="button-row">
+                <button id="analyticsRefreshButton">Analytics</button>
+                <button id="strategyCompareButton">Strategies</button>
+                <button id="multiPairButton">Pairs</button>
+              </div>
+              <pre id="insightsOutput" class="output">No insights loaded.</pre>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/ui/app.js" type="module"></script>
+  </body>
+</html>

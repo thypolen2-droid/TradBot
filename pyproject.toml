@@ -1,0 +1,31 @@
+[project]
+name = "tradbot"
+version = "0.1.0"
+description = "Private AI-assisted crypto trading bot with paper trading first."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.4.0",
+    "httpx>=0.27.0",
+    "websockets>=12.0",
+    "python-dotenv>=1.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[project.scripts]
+tradbot = "tradbot.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "unit: fast isolated tests for individual modules",
+    "integration: end-to-end tests across API/service boundaries",
+]
